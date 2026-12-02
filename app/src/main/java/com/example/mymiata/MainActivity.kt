@@ -52,7 +52,11 @@ class MainActivity : AppCompatActivity() {
         licensePlateButton.setOnClickListener { bubbleMenu.toggleVisibility() }
         logoutButton.setOnClickListener { logout() }
         dialButton.setOnClickListener { openPhoneDialer(userPrefs.emergencyNumber) }
-        settingsButton.setOnClickListener { Toast.makeText(this, "Settings button clicked", Toast.LENGTH_SHORT).show() }
+        settingsButton.setOnClickListener {
+            Toast.makeText(this, "Settings button clicked.", Toast.LENGTH_SHORT).show()
+            startActivity(Intent(this, SettingsActivity::class.java))
+            mainbubbleMenu.toggleVisibility()
+        }
 
         // MapView requires every lifecycle callback to be forwarded (see overrides below).
         mapView.onCreate(savedInstanceState?.getBundle(MAP_VIEW_STATE_KEY))
