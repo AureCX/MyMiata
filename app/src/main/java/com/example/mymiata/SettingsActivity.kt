@@ -3,6 +3,7 @@ package com.example.mymiata
 import android.os.Bundle
 import android.widget.Button
 import android.widget.SeekBar
+import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.SwitchCompat
@@ -11,54 +12,43 @@ import androidx.appcompat.widget.SwitchCompat
 class SettingsActivity: AppCompatActivity() {
 
     private lateinit var settingsChoices: SettingsValues
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         settingsChoices = SettingsValues(this)
         setContentView(R.layout.activity_settings)
         val volumeBar = findViewById<SeekBar>(R.id.volumeBar)
-        val modelswitch = findViewById<SwitchCompat>(R.id.switch3d)
-        val saveButton = findViewById<Button>(R.id.savebutton)
-        val resetButton = findViewById<Button>(R.id.resetbutton)
-        var volume: Int = 0
-        var is3D: Boolean = settingsChoices.modelType != "2D"
+        val modelSwitch = findViewById<SwitchCompat>(R.id.modelSwitch)
+        val saveButton = findViewById<Button>(R.id.saveButton)
+        val resetButton = findViewById<Button>(R.id.resetButton)
+        val volumeLevelView: TextView = findViewById(R.id.volumeLevelView)
+        var volume: Int = settingsChoices.appVolume
+        volumeBar.progress = volume
+        volumeLevelView.text = getString(R.string.volume_level, volume)
         volumeBar.setOnSeekBarChangeListener(
             object : SeekBar.OnSeekBarChangeListener {
-                override fun onProgressChanged(p0: SeekBar?, p1: Int, p2: Boolean) {
-                    TODO("Not yet implemented")
-                    //++volume
-                }
-                override fun onStartTrackingTouch(p0: SeekBar?) {
-                    TODO("Not yet implemented")
-                }
-                override fun onStopTrackingTouch(p0: SeekBar?) {
-                    val output = "Progress is: " + volumeBar.progress + "%"
-                    Toast.makeText(this@SettingsActivity, output , Toast.LENGTH_SHORT).show()
+                override fun onProgressChanged(seek: SeekBar?, progress: Int, fromUser: Boolean) {
                     volume = volumeBar.progress
+                    volumeLevelView.text = getString(R.string.volume_level, volume)
+                }
+                override fun onStartTrackingTouch(seek: SeekBar?) {
+                }
+                override fun onStopTrackingTouch(seek: SeekBar?) {
+                    volume = volumeBar.progress
+                    volumeLevelView.text = getString(R.string.volume_level, volume)
                 }
             })
         if (settingsChoices.modelType == "3D")
-            modelswitch.setChecked(true)
-        modelswitch.setOnCheckedChangeListener { _, isChecked ->
-            if (isChecked) {
-                is3D = true
-                modelswitch.setChecked(true)
-                Toast.makeText(this, "3D model activated." , Toast.LENGTH_SHORT).show()
-            } else {
-                is3D = false
-                modelswitch.setChecked(false)
-                Toast.makeText(this, "3D model deactivated." , Toast.LENGTH_SHORT).show()
-            }
-        }
+            modelSwitch.isChecked = true
         saveButton.setOnClickListener {
             Toast.makeText(this, "Preferences successfully saved." , Toast.LENGTH_SHORT).show()
-            SettingsValues(this).save(checkModelType(is3D), volume.toString())
+            settingsChoices.save(checkModelType(modelSwitch.isChecked), volume)
             finish()
         }
         resetButton.setOnClickListener {
             Toast.makeText(this, "Preferences successfully reset." , Toast.LENGTH_SHORT).show()
-            SettingsValues(this).clear()
-            is3D = settingsChoices.modelType != "2D"
-            modelswitch.setChecked(is3D)
+            settingsChoices.clear()
+            modelSwitch.isChecked = settingsChoices.modelType == "3D"
         }
     }
 

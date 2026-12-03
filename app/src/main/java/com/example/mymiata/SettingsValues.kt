@@ -8,13 +8,13 @@ class SettingsValues (context: Context){
     private val prefs: SharedPreferences =
         context.getSharedPreferences(FILE_NAME, Context.MODE_PRIVATE)
 
-    val modelType: String? get() = prefs.getString(MODEL_TYPE, "2D")
-    val appVolume: String? get() = prefs.getString(APP_VOLUME, "100")
+    val modelType: String get() = prefs.getString(MODEL_TYPE, DEFAULT_MODEL_TYPE) ?: DEFAULT_MODEL_TYPE
+    val appVolume: Int get() = prefs.getInt(APP_VOLUME, 0)
 
-    fun save(modelType: String, appVolume: String) {
+    fun save(modelType: String, appVolume: Int) {
         prefs.edit {
             putString(MODEL_TYPE, modelType)
-            putString(APP_VOLUME, appVolume)
+            putInt(APP_VOLUME, appVolume)
         }
     }
 
@@ -24,7 +24,8 @@ class SettingsValues (context: Context){
 
     private companion object {
         const val FILE_NAME = "MyMiataSettings"
-        const val MODEL_TYPE = "2D"
-        const val APP_VOLUME = "100"
+        const val DEFAULT_MODEL_TYPE = "2D"
+        const val MODEL_TYPE = "model_type"
+        const val APP_VOLUME = "app_volume"
     }
 }

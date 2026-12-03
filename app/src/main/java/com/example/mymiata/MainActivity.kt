@@ -35,11 +35,11 @@ class MainActivity : AppCompatActivity() {
         val carModelButton: Button = findViewById(R.id.carModelTextView)
         val licensePlateButton: Button = findViewById(R.id.license_plate_button)
         val bubbleMenu: View = findViewById(R.id.bubbleMenu)
-        val mainbubbleMenu: View = findViewById(R.id.MainbubbleMenu)
+        val mainBubbleMenu: View = findViewById(R.id.mainBubbleMenu)
         val irRemoteButton: Button = findViewById(R.id.irRemoteButton)
         val logoutButton: Button = findViewById(R.id.logoutButton)
         val dialButton: Button = findViewById(R.id.button_dial)
-        val settingsButton: Button = findViewById(R.id.SettingsButton)
+        val settingsButton: Button = findViewById(R.id.settingsButton)
         mapView = findViewById(R.id.mapView)
 
         welcomeTextView.text = getString(R.string.welcome_username, userPrefs.username)
@@ -48,14 +48,13 @@ class MainActivity : AppCompatActivity() {
         irRemoteButton.setOnClickListener {
             startActivity(Intent(this, IRRemoteActivity::class.java))
         }
-        carModelButton.setOnClickListener { mainbubbleMenu.toggleVisibility() }
+        carModelButton.setOnClickListener { mainBubbleMenu.toggleVisibility() }
         licensePlateButton.setOnClickListener { bubbleMenu.toggleVisibility() }
         logoutButton.setOnClickListener { logout() }
         dialButton.setOnClickListener { openPhoneDialer(userPrefs.emergencyNumber) }
         settingsButton.setOnClickListener {
-            Toast.makeText(this, "Settings button clicked.", Toast.LENGTH_SHORT).show()
             startActivity(Intent(this, SettingsActivity::class.java))
-            mainbubbleMenu.toggleVisibility()
+            mainBubbleMenu.toggleVisibility()
         }
 
         // MapView requires every lifecycle callback to be forwarded (see overrides below).
@@ -80,6 +79,7 @@ class MainActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
         if (mapReady) mapView.onResume()
+        SettingsValues(this).modelType
     }
 
     override fun onPause() {
