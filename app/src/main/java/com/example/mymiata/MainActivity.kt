@@ -6,6 +6,8 @@ import android.net.Uri
 import android.os.Bundle
 import android.view.View
 import android.widget.Button
+import android.widget.FrameLayout
+import android.widget.ImageView
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
@@ -20,6 +22,8 @@ class MainActivity : AppCompatActivity() {
 
     private lateinit var mapView: MapView
     private lateinit var userPrefs: UserPrefs
+    private lateinit var carImage: ImageView
+    private lateinit var carModelContainer: FrameLayout
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -28,6 +32,7 @@ class MainActivity : AppCompatActivity() {
             openLogin()
             return
         }
+
         setContentView(R.layout.activity_main)
 
         val welcomeTextView: TextView = findViewById(R.id.welcomeTextView)
@@ -41,6 +46,8 @@ class MainActivity : AppCompatActivity() {
         val dialButton: Button = findViewById(R.id.button_dial)
         val settingsButton: Button = findViewById(R.id.settingsButton)
         mapView = findViewById(R.id.mapView)
+        carImage = findViewById(R.id.carImageView)
+        carModelContainer = findViewById(R.id.carModelContainer)
 
         welcomeTextView.text = getString(R.string.welcome_username, userPrefs.username)
         licensePlateTextView.text = userPrefs.licensePlate
@@ -79,7 +86,9 @@ class MainActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
         if (mapReady) mapView.onResume()
-        SettingsValues(this).modelType
+        val show3D = AppSettings(this).modelType == "3D"
+        carImage.isVisible = !show3D
+        carModelContainer.isVisible = show3D
     }
 
     override fun onPause() {

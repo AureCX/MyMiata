@@ -11,11 +11,11 @@ import androidx.appcompat.widget.SwitchCompat
 
 class SettingsActivity: AppCompatActivity() {
 
-    private lateinit var settingsChoices: SettingsValues
+    private lateinit var settingsChoices: AppSettings
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        settingsChoices = SettingsValues(this)
+        settingsChoices = AppSettings(this)
         setContentView(R.layout.activity_settings)
         val volumeBar = findViewById<SeekBar>(R.id.volumeBar)
         val modelSwitch = findViewById<SwitchCompat>(R.id.modelSwitch)
