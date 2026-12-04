@@ -1,4 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+    Main screen, top to bottom:
+      welcome text (+ logout on the right)
+      header row: "My Miata" + logo ............ Emergency
+      car display: the side-view image, or the 3D view (same spot, same size)
+      map, filling the rest of the screen
+    The invisible hotspots and the two bubble menus are positioned relative to those blocks,
+    so moving a block moves everything attached to it.
+-->
 <androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
@@ -12,88 +21,162 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="32dp"
-        tools:text="Welcome User!"
         android:textColor="@android:color/black"
         android:textSize="24sp"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
-
-    <!-- Car model and logo -->
-
-    <Button
-        android:id="@+id/carModelTextView"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="16dp"
-        android:layout_marginTop="32dp"
-        android:text="@string/my_miata"
-        android:textColor="#FF0000"
-        android:textSize="20sp"
-        android:background="@android:color/transparent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/welcomeTextView" />
-
-    <ImageView
-        android:id="@+id/carLogoImageView"
-        android:layout_width="39dp"
-        android:layout_height="48dp"
-        android:contentDescription="@string/car_logo_description"
-        android:src="@drawable/mazda_logo"
-        app:layout_constraintBottom_toTopOf="@+id/carImageView"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintHorizontal_bias="0.0"
-        app:layout_constraintStart_toEndOf="@+id/carModelTextView"
         app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintVertical_bias="0.953"
-        tools:ignore="VisualLintBounds" />
+        tools:text="Welcome User!" />
 
-    <ImageView
-        android:id="@+id/carImageView"
+    <!-- Logout, vertically centred on the welcome message -->
+    <Button
+        android:id="@+id/logoutButton"
+        android:layout_width="95dp"
+        android:layout_height="54dp"
+        android:background="?attr/selectableItemBackgroundBorderless"
+        android:text="@string/logout"
+        android:textColor="@android:color/holo_red_dark"
+        android:textSize="12sp"
+        app:layout_constraintBottom_toBottomOf="@id/welcomeTextView"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="@id/welcomeTextView" />
+
+    <!-- Header row: "My Miata" (opens the grey bubble) + logo on the left, Emergency on the right -->
+    <LinearLayout
+        android:id="@+id/headerRow"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="32dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="16dp"
+        android:paddingEnd="16dp"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/welcomeTextView">
+
+        <Button
+            android:id="@+id/carModelTextView"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:background="@android:color/transparent"
+            android:letterSpacing="0"
+            android:text="@string/my_miata"
+            android:textColor="#FF0000"
+            android:textSize="20sp" />
+
+        <ImageView
+            android:id="@+id/carLogoImageView"
+            android:layout_width="39dp"
+            android:layout_height="48dp"
+            android:contentDescription="@string/car_logo_description"
+            android:src="@drawable/mazda_logo" />
+
+        <!-- Pushes the Emergency button to the right edge -->
+        <Space
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:layout_weight="1" />
+
+        <Button
+            android:id="@+id/button_dial"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:backgroundTint="#FF0000"
+            android:text="@string/emergency"
+            android:textColor="@color/white"
+            android:textSize="12sp"
+            tools:ignore="TextContrastCheck" />
+    </LinearLayout>
+
+    <!--
+        Car display. The FrameLayout owns the size, so hiding the image (GONE) or the 3D view
+        never moves the map or the hotspots attached to this block.
+    -->
+    <FrameLayout
+        android:id="@+id/carDisplay"
         android:layout_width="0dp"
         android:layout_height="259dp"
         android:layout_marginTop="4dp"
-        android:contentDescription="@string/car_side_view_description"
-        android:src="@drawable/miata_side_view"
-        app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintHorizontal_bias="0.0"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/carModelTextView"
-        app:layout_constraintVertical_bias="0.0"
-        tools:ignore="VisualLintBounds" />
+        app:layout_constraintTop_toBottomOf="@id/headerRow">
 
+        <ImageView
+            android:id="@+id/carImageView"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:contentDescription="@string/car_side_view_description"
+            android:src="@drawable/miata_side_view" />
+
+        <!-- 3D view: placeholder for now, shown instead of the image when the 3D mode is on -->
+        <FrameLayout
+            android:id="@+id/carModelContainer"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:visibility="gone">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:text="@string/model_3d_placeholder" />
+        </FrameLayout>
+    </FrameLayout>
+
+    <!-- Map fills everything below the car -->
     <com.google.android.gms.maps.MapView
         android:id="@+id/mapView"
-        android:contentDescription="@string/location_map"
         android:layout_width="0dp"
         android:layout_height="0dp"
         android:layout_marginTop="16dp"
+        android:contentDescription="@string/location_map"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/carImageView" />
+        app:layout_constraintTop_toBottomOf="@id/carDisplay" />
 
-    <!-- Bubble Menu -->
+    <!-- ===== Invisible hotspots over the car picture ===== -->
 
+    <!--
+        Over the pop-up headlight: opens the IR remote. The image scales with the screen width,
+        so the horizontal position is a proportion (the headlight is ~8% across the picture),
+        not a fixed dp value.
+    -->
+    <Button
+        android:id="@+id/irRemoteButton"
+        android:layout_width="47dp"
+        android:layout_height="50dp"
+        android:layout_marginTop="100dp"
+        android:background="@android:color/transparent"
+        android:contentDescription="@string/open_ir_remote"
+        app:layout_constraintEnd_toEndOf="@id/carDisplay"
+        app:layout_constraintHorizontal_bias="0.076"
+        app:layout_constraintStart_toStartOf="@id/carDisplay"
+        app:layout_constraintTop_toTopOf="@id/carDisplay" />
+
+    <!-- Over the middle of the car: shows the license plate bubble -->
     <Button
         android:id="@+id/license_plate_button"
         android:layout_width="108dp"
         android:layout_height="55dp"
-        android:layout_marginTop="200dp"
+        android:layout_marginTop="116dp"
         android:background="@android:color/transparent"
         android:contentDescription="@string/show_license_plate"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintHorizontal_bias="0.498"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/welcomeTextView" />
+        app:layout_constraintEnd_toEndOf="@id/carDisplay"
+        app:layout_constraintStart_toStartOf="@id/carDisplay"
+        app:layout_constraintTop_toTopOf="@id/carDisplay" />
 
+    <!-- ===== Bubble menus (declared last + elevated, so they sit above everything else) ===== -->
+
+    <!-- License plate bubble, under the license plate hotspot -->
     <LinearLayout
         android:id="@+id/bubbleMenu"
         android:layout_width="160dp"
         android:layout_height="50dp"
         android:layout_marginTop="20dp"
         android:background="@drawable/bubble_background"
+        android:elevation="8dp"
         android:orientation="vertical"
         android:visibility="gone"
         app:layout_constraintEnd_toEndOf="@id/license_plate_button"
@@ -106,7 +189,8 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             tools:ignore="UselessParent">
-            <!-- Image inside the bubble menu -->
+
+            <!-- Plate background -->
             <ImageView
                 android:id="@+id/bubbleImage"
                 android:layout_width="150dp"
@@ -116,7 +200,7 @@
                 android:contentDescription="@string/license_plate_background_description"
                 android:src="@drawable/plaque_francaise_vide" />
 
-            <!-- Text zone inside the bubble menu -->
+            <!-- Plate number -->
             <TextView
                 android:id="@+id/licensePlateTextView"
                 android:layout_width="wrap_content"
@@ -124,42 +208,37 @@
                 android:layout_gravity="center"
                 android:layout_marginStart="3dp"
                 android:layout_marginTop="1dp"
-                android:background="#00000000"
                 android:gravity="center"
                 android:padding="8dp"
                 android:text="@string/license_plate"
                 android:textColor="@android:color/black"
                 android:textSize="20sp"
                 tools:ignore="VisualLintBounds" />
-
         </FrameLayout>
-
     </LinearLayout>
 
+    <!-- "My Miata" bubble, under the header row on the left -->
     <LinearLayout
-        android:id="@+id/MainbubbleMenu"
-        android:layout_width="119dp"
-        android:layout_height="121dp"
+        android:id="@+id/mainBubbleMenu"
+        android:layout_width="120dp"
+        android:layout_height="120dp"
+        android:layout_marginStart="16dp"
         android:layout_marginTop="12dp"
         android:background="@drawable/grey_bubble"
+        android:elevation="8dp"
         android:orientation="vertical"
         android:visibility="gone"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintHorizontal_bias="0.054"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/carModelTextView"
+        app:layout_constraintTop_toBottomOf="@id/headerRow"
         tools:ignore="TextSizeCheck"
         tools:visibility="visible">
 
-        <!-- Text zone inside the bubble menu -->
         <TextView
-            android:id="@+id/PopUpTextView"
+            android:id="@+id/popUpTextView"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="center"
-            android:layout_marginStart="0dp"
             android:layout_marginTop="1dp"
-            android:background="#00000000"
             android:gravity="center"
             android:padding="8dp"
             android:text="@string/popuptext"
@@ -167,66 +246,25 @@
             android:textSize="20sp"
             tools:ignore="VisualLintBounds" />
 
-        <!-- Button to have access to the settings page -->
+        <!-- Opens the settings page -->
         <Button
+            android:id="@+id/settingsButton"
             style="@style/Widget.MaterialComponents.Button.TextButton"
-            android:textAllCaps="false"
-            android:letterSpacing="0"
-            android:fontFamily="sans-serif"
-            android:insetTop="0dp"
-            android:insetBottom="0dp"
-            android:minWidth="0dp"
-            android:paddingStart="8dp"
-            android:paddingEnd="8dp"
-            android:id="@+id/SettingsButton"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="center"
             android:background="@android:color/transparent"
+            android:fontFamily="sans-serif"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:letterSpacing="0"
+            android:minWidth="0dp"
+            android:paddingStart="8dp"
+            android:paddingEnd="8dp"
             android:text="@string/settings"
+            android:textAllCaps="false"
             android:textColor="@android:color/black"
-            android:textSize="20sp"/>
-
+            android:textSize="20sp" />
     </LinearLayout>
 
-    <Button
-        android:id="@+id/irRemoteButton"
-        android:layout_width="47dp"
-        android:layout_height="50dp"
-        android:layout_marginTop="100dp"
-        android:background="@android:color/transparent"
-        android:contentDescription="@string/open_ir_remote"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintHorizontal_bias="0.076"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="@+id/carImageView" />
-
-    <Button
-        android:id="@+id/logoutButton"
-        android:layout_width="95dp"
-        android:layout_height="54dp"
-        android:background="?attr/selectableItemBackgroundBorderless"
-        android:contentDescription="@string/logout"
-        android:text="@string/logout"
-        android:textColor="@android:color/holo_red_dark"
-        android:textSize="12sp"
-        app:layout_constraintBottom_toTopOf="@+id/carImageView"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintHorizontal_bias="1.0"
-        app:layout_constraintStart_toEndOf="@+id/welcomeTextView"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintVertical_bias="0.01" />
-
-    <Button
-        android:id="@+id/button_dial"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="80dp"
-        android:backgroundTint="#FF0000"
-        android:text="@string/emergency"
-        android:textColor="@color/white"
-        android:textSize="12sp"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
-        tools:ignore="TextContrastCheck" />
 </androidx.constraintlayout.widget.ConstraintLayout>

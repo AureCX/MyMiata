@@ -6,6 +6,8 @@ import android.net.Uri
 import android.os.Bundle
 import android.view.View
 import android.widget.Button
+import android.widget.FrameLayout
+import android.widget.ImageView
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
@@ -20,6 +22,8 @@ class MainActivity : AppCompatActivity() {
 
     private lateinit var mapView: MapView
     private lateinit var userPrefs: UserPrefs
+    private lateinit var carImage: ImageView
+    private lateinit var carModelContainer: FrameLayout
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -28,6 +32,7 @@ class MainActivity : AppCompatActivity() {
             openLogin()
             return
         }
+
         setContentView(R.layout.activity_main)
 
         val welcomeTextView: TextView = findViewById(R.id.welcomeTextView)
@@ -35,12 +40,14 @@ class MainActivity : AppCompatActivity() {
         val carModelButton: Button = findViewById(R.id.carModelTextView)
         val licensePlateButton: Button = findViewById(R.id.license_plate_button)
         val bubbleMenu: View = findViewById(R.id.bubbleMenu)
-        val mainbubbleMenu: View = findViewById(R.id.MainbubbleMenu)
+        val mainBubbleMenu: View = findViewById(R.id.mainBubbleMenu)
         val irRemoteButton: Button = findViewById(R.id.irRemoteButton)
         val logoutButton: Button = findViewById(R.id.logoutButton)
         val dialButton: Button = findViewById(R.id.button_dial)
-        val settingsButton: Button = findViewById(R.id.SettingsButton)
+        val settingsButton: Button = findViewById(R.id.settingsButton)
         mapView = findViewById(R.id.mapView)
+        carImage = findViewById(R.id.carImageView)
+        carModelContainer = findViewById(R.id.carModelContainer)
 
         welcomeTextView.text = getString(R.string.welcome_username, userPrefs.username)
         licensePlateTextView.text = userPrefs.licensePlate
@@ -48,11 +55,14 @@ class MainActivity : AppCompatActivity() {
         irRemoteButton.setOnClickListener {
             startActivity(Intent(this, IRRemoteActivity::class.java))
         }
-        carModelButton.setOnClickListener { mainbubbleMenu.toggleVisibility() }
+        carModelButton.setOnClickListener { mainBubbleMenu.toggleVisibility() }
         licensePlateButton.setOnClickListener { bubbleMenu.toggleVisibility() }
         logoutButton.setOnClickListener { logout() }
         dialButton.setOnClickListener { openPhoneDialer(userPrefs.emergencyNumber) }
-        settingsButton.setOnClickListener { Toast.makeText(this, "Settings button clicked", Toast.LENGTH_SHORT).show() }
+        settingsButton.setOnClickListener {
+            startActivity(Intent(this, SettingsActivity::class.java))
+            mainBubbleMenu.toggleVisibility()
+        }
 
         // MapView requires every lifecycle callback to be forwarded (see overrides below).
         mapView.onCreate(savedInstanceState?.getBundle(MAP_VIEW_STATE_KEY))
@@ -76,6 +86,9 @@ class MainActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
         if (mapReady) mapView.onResume()
+        val show3D = AppSettings(this).modelType == "3D"
+        carImage.isVisible = !show3D
+        carModelContainer.isVisible = show3D
     }
 
     override fun onPause() {
