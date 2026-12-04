@@ -11,6 +11,9 @@ import android.widget.ImageView
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.ComposeView
 import androidx.core.net.toUri
 import androidx.core.view.isVisible
 import com.google.android.gms.maps.CameraUpdateFactory
@@ -24,6 +27,10 @@ class MainActivity : AppCompatActivity() {
     private lateinit var userPrefs: UserPrefs
     private lateinit var carImage: ImageView
     private lateinit var carModelContainer: FrameLayout
+    private lateinit var carModelView: ComposeView
+    private lateinit var licensePlateButton: Button
+    private lateinit var irRemoteButton: Button
+    private var isModelShown = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -34,20 +41,20 @@ class MainActivity : AppCompatActivity() {
         }
 
         setContentView(R.layout.activity_main)
-
         val welcomeTextView: TextView = findViewById(R.id.welcomeTextView)
         val licensePlateTextView: TextView = findViewById(R.id.licensePlateTextView)
         val carModelButton: Button = findViewById(R.id.carModelTextView)
-        val licensePlateButton: Button = findViewById(R.id.license_plate_button)
         val bubbleMenu: View = findViewById(R.id.bubbleMenu)
         val mainBubbleMenu: View = findViewById(R.id.mainBubbleMenu)
-        val irRemoteButton: Button = findViewById(R.id.irRemoteButton)
         val logoutButton: Button = findViewById(R.id.logoutButton)
         val dialButton: Button = findViewById(R.id.button_dial)
         val settingsButton: Button = findViewById(R.id.settingsButton)
+        licensePlateButton = findViewById(R.id.license_plate_button)
+        irRemoteButton = findViewById(R.id.irRemoteButton)
         mapView = findViewById(R.id.mapView)
         carImage = findViewById(R.id.carImageView)
         carModelContainer = findViewById(R.id.carModelContainer)
+        carModelView = findViewById(R.id.carModelView)
 
         welcomeTextView.text = getString(R.string.welcome_username, userPrefs.username)
         licensePlateTextView.text = userPrefs.licensePlate
@@ -88,7 +95,18 @@ class MainActivity : AppCompatActivity() {
         if (mapReady) mapView.onResume()
         val show3D = AppSettings(this).modelType == "3D"
         carImage.isVisible = !show3D
+        licensePlateButton.isVisible = !show3D
+        irRemoteButton.isVisible = !show3D
         carModelContainer.isVisible = show3D
+        if (show3D && !isModelShown) {
+            carModelView.setContent {
+                CarViewer("models/mx5na.glb", Modifier.fillMaxSize())
+            }
+            isModelShown = true
+        } else if (!show3D && isModelShown) {
+            carModelView.disposeComposition()
+            isModelShown = false
+        }
     }
 
     override fun onPause() {
@@ -151,3 +169,4 @@ class MainActivity : AppCompatActivity() {
         const val MAP_VIEW_STATE_KEY = "map_view_state"
     }
 }
+
