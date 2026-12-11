@@ -49,6 +49,13 @@
         android:text="@string/_3d_model"
         tools:ignore="VisualLintButtonSize" />
 
+    <Button
+        android:id="@+id/downloadButton"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/string_placeholder"
+        android:backgroundTint="#0BDA51"/>
+
     <!-- Takes all the leftover height, pushing the buttons to the bottom -->
     <Space
         android:layout_width="match_parent"

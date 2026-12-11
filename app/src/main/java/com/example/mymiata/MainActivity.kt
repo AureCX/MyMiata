@@ -94,16 +94,17 @@ class MainActivity : AppCompatActivity() {
         super.onResume()
         if (mapReady) mapView.onResume()
         val show3D = AppSettings(this).modelType == "3D"
+        val modelURI = ModelStorage(this).modelUri
         carImage.isVisible = !show3D
         licensePlateButton.isVisible = !show3D
         irRemoteButton.isVisible = !show3D
         carModelContainer.isVisible = show3D
-        if (show3D && !isModelShown) {
-            carModelView.setContent {
-                CarViewer("models/mx5na.glb", Modifier.fillMaxSize())
-            }
+        if (show3D && !isModelShown && modelURI != null) {
+                carModelView.setContent {
+                    CarViewer(modelURI, Modifier.fillMaxSize())
+                }
             isModelShown = true
-        } else if (!show3D && isModelShown) {
+        } else if ((!show3D && isModelShown) || modelURI == null) {
             carModelView.disposeComposition()
             isModelShown = false
         }
