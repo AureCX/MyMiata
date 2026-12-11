@@ -61,5 +61,7 @@
     <string name="reset">Reset</string>
     <string name="volume_level">Volume Level: %1$d</string>
     <string name="volume">Volume</string>
-    <string name="model_3d_placeholder">3D model coming soon</string>
+    <string name="download_model">Download Model</string>
+    <string name="uninstall_model">Uninstall Model</string>
+    <string name="string_placeholder">%1$s</string>
 </resources>
